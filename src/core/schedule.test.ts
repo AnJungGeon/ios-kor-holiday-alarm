@@ -158,16 +158,26 @@ test('날짜 표시: 예약됨·예약 안 됨·쉼·섞임을 구분한다', ()
   const always = { ...base, id: 'b', hour: 9, skipHolidays: false };
   const hs = [{ date: '2026-12-25', name: '크리스마스' }];
   const now = at('2026-12-24');
-  const marks = dayMarks(occurrences([base], hs, [], now, 5), at('2026-12-28'));
+  const marks = dayMarks(occurrences([base], hs, [], now, 5), at('2026-12-28'), '2027-02-21');
   assert.deepEqual([...marks], [
     ['2026-12-24', { state: 'ring', partial: false }],
     ['2026-12-25', { state: 'off', partial: false }],
     ['2026-12-28', { state: 'pending', partial: false }],
   ]);
-  const both = dayMarks(occurrences([base, always], hs, [], now, 2), at('2027-01-01'));
+  const both = dayMarks(occurrences([base, always], hs, [], now, 2), at('2027-01-01'), '2027-02-21');
   assert.deepEqual(both.get('2026-12-25'), { state: 'ring', partial: true });
   assert.deepEqual(both.get('2026-12-24'), { state: 'ring', partial: false });
-  assert.equal(dayMarks(occurrences([base, always], [], [], now, 1), at('2026-12-24', 8)).get('2026-12-24')?.state, 'pending');
+  assert.equal(dayMarks(occurrences([base, always], [], [], now, 1), at('2026-12-24', 8), '2027-02-21').get('2026-12-24')?.state, 'pending');
+});
+
+test('60일보다 뒤인 달도 예정과 공휴일을 보여 준다', () => {
+  const now = at('2026-12-24');
+  const list = occurrences([base], [{ date: '2027-05-05', name: '어린이날' }], [], now, 31, '2027-05-01');
+  const marks = dayMarks(list, at('2027-02-21'), '2027-02-21');
+  assert.equal(marks.get('2027-05-04')?.state, 'later');
+  assert.equal(marks.get('2027-05-05')?.state, 'off');
+  assert.equal(marks.has('2027-05-01'), false);
+  assert.equal([...marks.keys()].at(-1), '2027-05-31');
 });
 
 test('공휴일을 받은 적이 없거나 30일이 넘으면 알린다', () => {

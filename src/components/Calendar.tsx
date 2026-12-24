@@ -4,14 +4,14 @@ import type { DayMark } from '../core/types.ts';
 import { dateText, DAYS } from '../format';
 import { useColors } from '../theme';
 
-export function Calendar({ month, first, last, picked, marks, offName, onMonth, onPick }: {
-  month: string; first: string; last: string; picked: string; marks: Map<string, DayMark>;
+export function Calendar({ month, first, picked, marks, offName, onMonth, onPick }: {
+  month: string; first: string; picked: string; marks: Map<string, DayMark>;
   offName: (date: string) => string; onMonth: (month: string) => void; onPick: (date: string) => void;
 }) {
   const c = useColors();
   const cells = monthCells(month);
   const arrow = (label: string, sign: string, to: string) => {
-    const disabled = to < first.slice(0, 7) || to > last.slice(0, 7);
+    const disabled = to < first.slice(0, 7);
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={() => onMonth(to)}
         style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.soft, opacity: disabled ? 0.35 : pressed ? 0.5 : 1 })}>
@@ -33,18 +33,18 @@ export function Calendar({ month, first, last, picked, marks, offName, onMonth, 
           {cells.slice(w * 7, w * 7 + 7).map((d, i) => d === null ? <View key={i} style={{ flex: 1 }} /> : (
             <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: d === picked }} accessibilityLabel={dayLabel(d, marks.get(d), offName(d))}
               onPress={() => onPick(d)} style={{ flex: 1, paddingTop: 6, paddingBottom: 3, marginTop: 4, borderRadius: 14, backgroundColor: d === picked ? c.soft : 'transparent' }}>
-              <Day date={d} kind={marks.get(d)?.state ?? 'none'} partial={marks.get(d)?.partial} red={weekday(d) === 0 || !!offName(d)} today={d === first} faded={d < first || d > last} />
+              <Day date={d} kind={marks.get(d)?.state ?? 'none'} partial={marks.get(d)?.partial} red={weekday(d) === 0 || !!offName(d)} today={d === first} faded={d < first} />
             </Pressable>
           ))}
         </View>
       ))}
-      <View style={{ paddingHorizontal: 8 }}><Legend kinds={['ring', 'off', 'pending']} partial={cells.some((d) => d && marks.get(d)?.partial)} /></View>
+      <View style={{ paddingHorizontal: 8 }}><Legend kinds={(['ring', 'later', 'off', 'pending'] as const).filter((k) => cells.some((d) => d && marks.get(d)?.state === k))} partial={cells.some((d) => d && marks.get(d)?.partial)} /></View>
     </View>
   );
 }
 
 type DotKind = DayMark['state'] | 'none';
-const KIND_TEXT = { ring: '울림', pending: '아직 안 맞춰짐', off: '쉼', none: '알람 없음' };
+const KIND_TEXT = { ring: '울림', later: '예정', pending: '아직 안 맞춰짐', off: '휴일', none: '알람 없음' };
 
 function Day({ date, kind, partial, red, today, faded, size = 36 }: {
   date: string; kind: DotKind; partial?: boolean; red?: boolean; today?: boolean; faded?: boolean; size?: number;
@@ -52,6 +52,7 @@ function Day({ date, kind, partial, red, today, faded, size = 36 }: {
   const c = useColors();
   const look = {
     ring: { backgroundColor: c.fill },
+    later: { backgroundColor: `${c.fill}40` },
     pending: { borderWidth: 2, borderStyle: 'dashed', borderColor: c.tint },
     off: { borderWidth: 2, borderColor: c.red },
     none: null,
@@ -71,7 +72,7 @@ function Day({ date, kind, partial, red, today, faded, size = 36 }: {
 }
 
 function dayLabel(date: string, mark: DayMark | undefined, reason?: string) {
-  return [dateText(date), KIND_TEXT[mark?.state ?? 'none'], mark?.partial && '일부 알람만 쉼', reason].filter(Boolean).join(', ');
+  return [dateText(date), KIND_TEXT[mark?.state ?? 'none'], mark?.partial && '일부 알람은 울림', reason].filter(Boolean).join(', ');
 }
 
 function WeekHead() {
@@ -90,6 +91,7 @@ function Legend({ kinds, partial }: { kinds: Exclude<DotKind, 'none'>[]; partial
   const box = { width: 14, height: 14, borderRadius: 7 };
   const look = {
     ring: { backgroundColor: c.fill },
+    later: { backgroundColor: `${c.fill}40` },
     off: { borderWidth: 2, borderColor: c.red },
     pending: { borderWidth: 2, borderStyle: 'dashed', borderColor: c.tint },
   } as const;
@@ -104,7 +106,7 @@ function Legend({ kinds, partial }: { kinds: Exclude<DotKind, 'none'>[]; partial
       {partial && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.red }} />
-          <Text style={{ fontSize: 13, color: c.sub }}>일부 알람만 쉼</Text>
+          <Text style={{ fontSize: 13, color: c.sub }}>일부 알람은 울림</Text>
         </View>
       )}
     </View>

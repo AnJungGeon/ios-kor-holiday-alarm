@@ -10,6 +10,7 @@ export function occurrences(
   personal: DayOff[],
   now: number,
   days = HORIZON_DAYS,
+  from = kstDate(now),
 ): Occurrence[] {
   const names = (list: DayOff[]) => {
     const m = new Map<string, string>();
@@ -18,10 +19,9 @@ export function occurrences(
   };
   const holiday = names(holidays);
   const off = names(personal);
-  const today = kstDate(now);
   const out: Occurrence[] = [];
   for (let i = 0; i < days; i++) {
-    const date = addDays(today, i);
+    const date = addDays(from, i);
     for (const alarm of alarms) {
       if (!alarm.enabled || !alarm.weekdays.includes(weekday(date))) continue;
       const at = kstTime(date, alarm.hour, alarm.minute);
@@ -33,15 +33,17 @@ export function occurrences(
   return out.sort((a, b) => a.at - b.at);
 }
 
-export function dayMarks(list: Occurrence[], bookedUntil: number) {
+const PRIORITY = ['pending', 'ring', 'later', 'off'] as const;
+
+export function dayMarks(list: Occurrence[], bookedUntil: number, last: string) {
   const out = new Map<string, DayMark>();
   for (const o of list) {
-    const state = o.skip !== undefined ? 'off' : o.at < bookedUntil ? 'ring' : 'pending';
+    const state = o.skip !== undefined ? 'off' : o.at < bookedUntil ? 'ring' : o.date > last ? 'later' : 'pending';
     const old = out.get(o.date);
     if (!old) out.set(o.date, { state, partial: false });
     else {
       out.set(o.date, {
-        state: [old.state, state].includes('pending') ? 'pending' : [old.state, state].includes('ring') ? 'ring' : 'off',
+        state: PRIORITY.find((p) => p === old.state || p === state)!,
         partial: old.partial || (old.state === 'off') !== (state === 'off'),
       });
     }

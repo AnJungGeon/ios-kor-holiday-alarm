@@ -27,4 +27,4 @@ export type Reservation = {
 
 export type Existing = { id: string; state: string; at?: number };
 
-export type DayMark = { state: 'ring' | 'pending' | 'off'; partial: boolean };
+export type DayMark = { state: 'ring' | 'later' | 'pending' | 'off'; partial: boolean };
