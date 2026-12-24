@@ -2,7 +2,7 @@ name: 아이폰 설치 파일 만들기
 
 on:
   push:
-    branches: [master]
+    branches: [develop]
     paths-ignore: ['**.md', 'docs/**', LICENSE]
   workflow_dispatch:
 
