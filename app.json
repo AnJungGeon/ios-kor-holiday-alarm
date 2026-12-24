@@ -1,25 +1,46 @@
 {
   "expo": {
-    "name": "holiday-alarm",
-    "slug": "holiday-alarm",
+    "name": "HolidayAlarm",
+    "slug": "ios-custom-alarm",
+    "scheme": "holidayalarm",
     "version": "1.0.0",
+    "platforms": [
+      "ios",
+      "web"
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "bundleIdentifier": "com.ioscustomalarm.holidayalarm",
+      "deploymentTarget": "26.0",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDisplayName": "휴일 알람",
+        "CFBundleDevelopmentRegion": "ko",
+        "NSAlarmKitUsageDescription": "등록한 시각에 알람을 울리기 위해 필요합니다.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-background-task",
+      "@react-native-community/datetimepicker",
+      "react-native-ios-alarmkit",
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/bell.wav",
+            "./assets/sounds/chime.wav",
+            "./assets/sounds/beep.wav"
+          ]
+        }
+      ]
+    ]
   }
 }
