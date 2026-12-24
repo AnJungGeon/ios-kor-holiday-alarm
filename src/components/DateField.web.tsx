@@ -1,6 +1,5 @@
-// 브라우저 미리보기용. 아이폰에서는 DateField.tsx 의 iOS 기본 휠이 나온다.
 import { useColorScheme } from 'react-native';
-import { useColors } from './ui';
+import { useColors } from '../theme';
 
 const useField = () => {
   const c = useColors();

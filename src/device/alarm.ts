@@ -1,7 +1,7 @@
 import { alarmKit } from '@parastud/wake-alarm-kit';
 import { AlarmKitError, AlarmKitErrorCode, AlarmKitManager } from 'react-native-ios-alarmkit';
-import type { Device } from './core/schedule.ts';
-import type { SyncStatus } from './store';
+import type { Device } from '../core/booking.ts';
+import type { SyncStatus } from '../state/store';
 
 const kit = AlarmKitManager.shared;
 
@@ -24,7 +24,6 @@ export const device: Device = {
     const sound = r.sound === 'default' ? undefined : r.sound;
     try {
       if (r.snoozeLeft !== 0) {
-        // "다시 알림"은 앱을 여는 버튼이다. 앱이 열리면 sync.ts 의 opened 가 다음 알람을 맞춘다.
         await alarmKit.schedule({ id: r.id, timestamp: r.at, title: r.title, stopLabel: '중지', openLabel: '다시 알림', sound });
         return true;
       }
@@ -43,7 +42,6 @@ export const device: Device = {
       return true;
     } catch (e) {
       if (e instanceof AlarmKitError && e.code === AlarmKitErrorCode.MAXIMUM_LIMIT_REACHED) return false;
-      // wake-alarm-kit 은 오류 코드를 주지 않는다. AlarmKit 의 AlarmError 에는 개수 한도 오류 하나뿐이다.
       if (String(e).includes('AlarmError')) return false;
       throw e;
     }
@@ -53,5 +51,4 @@ export const device: Device = {
   },
 };
 
-/** 울리는 알람을 멈춘다. */
 export const stop = (id: string) => kit.stop(id);

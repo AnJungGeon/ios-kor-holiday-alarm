@@ -1,5 +1,5 @@
 import * as Notifications from 'expo-notifications';
-import { reminderAt } from './core/schedule.ts';
+import { reminderAt } from '../core/booking.ts';
 
 const ID = 'open-app';
 
@@ -7,7 +7,6 @@ export async function askReminderPermission() {
   await Notifications.requestPermissionsAsync();
 }
 
-/** 예약이 바닥나기 전에 앱을 열라고 알린다. 앱을 열 때마다 뒤로 미뤄진다. */
 export async function setReminder(coveredUntil: number | undefined) {
   await Notifications.cancelScheduledNotificationAsync(ID);
   if (coveredUntil === undefined || !(await Notifications.getPermissionsAsync()).granted) return;

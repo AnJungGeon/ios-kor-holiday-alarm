@@ -1,12 +1,11 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
-import { getState } from './store';
-import { sync } from './sync';
+import { getState } from '../state/store';
+import { sync } from '../state/sync';
 
 const TASK = 'sync-alarms';
 
-// iOS 가 실행 시점을 정하며 실행을 보장하지 않는다. 앱을 열 때 맞추는 것이 기본이고 이건 보조다. 인터넷은 쓰지 않는다.
 if (Platform.OS === 'ios') {
   TaskManager.defineTask(TASK, async () => {
     await sync();

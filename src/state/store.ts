@@ -1,7 +1,7 @@
 import 'expo-sqlite/localStorage/install';
 import { useSyncExternalStore } from 'react';
-import type { Alarm, DayOff, Reservation } from './core/schedule.ts';
-import seed from './holidays.seed.json';
+import type { Alarm, DayOff, Reservation } from '../core/types.ts';
+import seed from '../holidays.seed.json';
 
 export type SyncStatus = {
   permission: 'unsupported' | 'notDetermined' | 'denied' | 'authorized';
@@ -15,10 +15,10 @@ export type State = {
   alarms: Alarm[];
   personal: DayOff[];
   holidays: DayOff[];
-  holidaysAt: number; // 마지막으로 받은 시각. 0 이면 앱에 들어 있던 데이터
+  holidaysAt: number;
   holidayError?: string;
-  snoozes: Reservation[]; // 다시 알림으로 새로 맞춘 알람
-  seenAt: number; // 이 시각까지 울린 알람은 다시 알림을 묻지 않는다
+  snoozes: Reservation[];
+  seenAt: number;
   status: SyncStatus;
 };
 
@@ -37,7 +37,6 @@ function load(): State {
   const saved = localStorage.getItem(KEY);
   if (!saved) return initial;
   const state: State = { ...initial, ...JSON.parse(saved) };
-  // 받아 온 적이 없으면 앱을 새로 깔 때 함께 온 데이터를 쓴다.
   return state.holidaysAt ? state : { ...state, holidays: seed };
 }
 
@@ -61,3 +60,5 @@ export const useStore = () =>
     getState,
     getState,
   );
+
+export const bookedUntil = (s: SyncStatus) => (s.permission === 'authorized' ? (s.coveredUntil ?? 0) : 0);

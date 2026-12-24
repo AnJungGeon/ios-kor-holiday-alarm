@@ -1,15 +1,15 @@
 import { Linking, Platform } from 'react-native';
-import { kstDate } from './core/schedule.ts';
-import { useStore, type SyncStatus } from './store';
-import { sync } from './sync';
-import { dateText, Notice } from './ui';
+import { kstDate } from '../core/date.ts';
+import { dateText } from '../format';
+import { useStore } from '../state/store';
+import { sync } from '../state/sync';
+import { Notice } from './Notice';
 
-/** 알람이 안 울릴 수 있는 상태일 때만 보인다. */
 export function StatusCard() {
   const { status, alarms } = useStore();
   if (!alarms.some((a) => a.enabled)) return null;
   if (status.permission === 'unsupported') {
-    if (Platform.OS === 'web') return null; // 브라우저 미리보기에서는 당연한 일이라 알리지 않는다
+    if (Platform.OS === 'web') return null;
     return <Notice label="이 기기에서는 알람을 맞출 수 없습니다" sub="iOS 26 이상 아이폰이 필요합니다." />;
   }
   if (status.permission === 'denied') {
@@ -26,6 +26,3 @@ export function StatusCard() {
   }
   return null;
 }
-
-/** 이 시각 전의 알람만 실제로 맞춰져 있다. 모르면 0 */
-export const bookedUntil = (s: SyncStatus) => (s.permission === 'authorized' ? (s.coveredUntil ?? 0) : 0);

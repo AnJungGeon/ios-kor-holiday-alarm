@@ -1,7 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { kstDate, kstTime } from './core/schedule.ts';
+import { kstDate, kstTime } from '../core/date.ts';
 
-/** 한국 시간대로 고정한 날짜 고르기 */
 export function DateField({ label, value, min, onChange }: { label: string; value: string; min?: string; onChange: (d: string) => void }) {
   return (
     <DateTimePicker

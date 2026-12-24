@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  addDays, applyPlan, dateRange, DAY, dayMarks, diff, groupDays, holidayNotice, isDate, justRang, keepSnoozes, monthCells, kstDate, kstTime, occurrences, reminderAt, snoozeNext, stableId, toReservations, weekday,
-  type Alarm, type Device, type Existing, type Reservation,
-} from './schedule.ts';
+import { applyPlan, diff, reminderAt, type Device } from './booking.ts';
+import { addDays, dateRange, DAY, isDate, kstDate, kstTime, monthCells, weekday } from './date.ts';
+import { groupDays, mergeDays } from './daysOff.ts';
+import { holidayNotice } from './holidays.ts';
+import { stableId } from './id.ts';
+import { dayMarks, occurrences, toReservations } from './schedule.ts';
+import { justRang, keepSnoozes, snoozeNext } from './snooze.ts';
+import type { Alarm, Existing, Reservation } from './types.ts';
 
 const base: Alarm = {
   id: 'a', label: '출근', hour: 7, minute: 0, weekdays: [1, 2, 3, 4, 5],
@@ -143,10 +147,10 @@ test('여러 날 휴가는 양 끝을 포함하고, 이어진 같은 이름끼�
 });
 
 test('달력 칸은 일요일부터 시작하고 7의 배수다', () => {
-  const dec = monthCells('2026-12'); // 1일이 화요일
+  const dec = monthCells('2026-12');
   assert.deepEqual(dec.slice(0, 3), [null, null, '2026-12-01']);
   assert.equal(dec.length, 35);
-  assert.equal(monthCells('2026-02').length, 28); // 1일이 일요일, 28일
+  assert.equal(monthCells('2026-02').length, 28);
   assert.equal(monthCells('2028-02').filter(Boolean).length, 29);
 });
 
@@ -163,7 +167,6 @@ test('날짜 표시: 예약됨·예약 안 됨·쉼·섞임을 구분한다', ()
   const both = dayMarks(occurrences([base, always], hs, [], now, 2), at('2027-01-01'));
   assert.deepEqual(both.get('2026-12-25'), { state: 'ring', partial: true });
   assert.deepEqual(both.get('2026-12-24'), { state: 'ring', partial: false });
-  // 하루에 하나라도 예약이 빠졌으면 예약됐다고 하지 않는다.
   assert.equal(dayMarks(occurrences([base, always], [], [], now, 1), at('2026-12-24', 8)).get('2026-12-24')?.state, 'pending');
 });
 
@@ -184,7 +187,7 @@ test('다시 알림은 간격만큼 뒤에 울리고 횟수를 다 쓰면 버튼
   assert.deepEqual([rang, one, three].map((r) => r.snoozeLeft), [3, 2, 0]);
   assert.notEqual(one.id, rang.id);
   const [endless] = justRang([base], [], [], [], now);
-  assert.equal(snoozeNext(endless, now).snoozeLeft, -1); // 횟수를 정하지 않으면 계속
+  assert.equal(snoozeNext(endless, now).snoozeLeft, -1);
   assert.equal(toReservations(occurrences([{ ...base, snoozeMinutes: 0, snoozeLimit: 3 }], [], [], now))[0].snoozeLeft, 0);
 });
 
@@ -204,4 +207,11 @@ test('알람을 끄거나 고치거나 지우면 다시 알림도 버리고, 다
   assert.equal(keepSnoozes(list, [base, other], [base, { ...other, hour: 9 }]).length, 1);
   assert.equal(keepSnoozes(list, [base], [{ ...base, enabled: false }]).length, 0);
   assert.equal(keepSnoozes(list, [base], []).length, 0);
+});
+
+test('휴일을 더하면 날짜순이 되고, 같은 날은 새 이름으로 바뀐다', () => {
+  const old = [{ date: '2026-12-28', name: '휴가' }, { date: '2026-12-30', name: '병원' }];
+  assert.deepEqual(mergeDays(old, [{ date: '2026-12-30', name: '여행' }, { date: '2026-12-29', name: '여행' }]), [
+    { date: '2026-12-28', name: '휴가' }, { date: '2026-12-29', name: '여행' }, { date: '2026-12-30', name: '여행' },
+  ]);
 });

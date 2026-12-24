@@ -65,5 +65,3 @@ npm run typecheck
 ```
 
 브라우저에서는 실제 알람이 울리지 않고, 구글이 브라우저 요청을 막아 공휴일 받기도 항상 실패한다. 알람이 맞춰진 모습을 보려면 개발자 도구에서 `localStorage.preview = 'authorized'`로 두고 새로 고친다.
-
-구조와 예약 방식은 [docs/design.md](docs/design.md)에 있다.

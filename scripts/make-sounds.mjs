@@ -1,8 +1,6 @@
-// 알람음 wav 를 만든다. 소리를 바꾸고 싶을 때만 다시 실행: node scripts/make-sounds.mjs
 import { writeFileSync } from 'node:fs';
 const rate = 22050;
 const tones = {
-  // [주파수, 시작, 길이] 를 한 마디(초)마다 반복
   'bell.wav': { bar: 2, notes: [[880, 0, 1.6], [1320, 0.02, 1.2], [1760, 0.04, 0.8]] },
   'chime.wav': { bar: 2.4, notes: [[659, 0, 0.8], [784, 0.4, 0.8], [988, 0.8, 0.8], [1319, 1.2, 1.1]] },
   'beep.wav': { bar: 1, notes: [[1000, 0, 0.12], [1000, 0.2, 0.12], [1000, 0.4, 0.12]] },

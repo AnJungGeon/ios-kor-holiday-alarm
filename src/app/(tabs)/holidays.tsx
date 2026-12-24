@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { addDays, DAY, dateRange, groupDays, kstDate } from '../../core/schedule.ts';
-import { DateField } from '../../DateField';
-import { useStore } from '../../store';
-import { refresh, update } from '../../sync';
-import { Button, Card, dateText, DAYS, MainButton, Row, Screen, useColors, useNow } from '../../ui';
+import { Button, MainButton } from '../../components/Button';
+import { Card, Row } from '../../components/Card';
+import { DateField } from '../../components/DateField';
+import { RedDay } from '../../components/RedDay';
+import { Screen } from '../../components/Screen';
+import { addDays, DAY, kstDate } from '../../core/date.ts';
+import { groupDays } from '../../core/daysOff.ts';
+import { dateText } from '../../format';
+import { addDaysOff, removeDaysOff } from '../../state/actions';
+import { useStore } from '../../state/store';
+import { refresh } from '../../state/sync';
+import { useColors } from '../../theme';
+import { useNow } from '../../useNow';
 
 const MAX_DAYS = 366;
 const gap = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
@@ -20,9 +28,7 @@ export default function Holidays() {
   const length = gap(start, end) + 1;
 
   const add = () => {
-    const days = dateRange(start, end).map((date) => ({ date, name: name.trim() || '휴가' }));
-    const picked = new Set(days.map((d) => d.date));
-    update({ personal: [...personal.filter((p) => !picked.has(p.date)), ...days].sort((a, b) => a.date.localeCompare(b.date)) });
+    addDaysOff(start, end, name);
     setName('');
   };
 
@@ -58,7 +64,7 @@ export default function Holidays() {
         {mine.map((g, i) => (
           <Row key={g.start} first={i === 0} left={<RedDay date={g.start} />}
             label={g.name} sub={g.start === g.end ? dateText(g.start) : `${dateText(g.start)} ~ ${dateText(g.end)}, ${gap(g.start, g.end) + 1}일`}
-            right={<Button label="삭제" color={c.sub} onPress={() => update({ personal: personal.filter((x) => x.date < g.start || x.date > g.end) })} />} />
+            right={<Button label="삭제" color={c.sub} onPress={() => removeDaysOff(g.start, g.end)} />} />
         ))}
         <Row first={mine.length === 0} label="시작" right={<DateField label="시작 날짜" value={start} min={today} onChange={(d) => { setStart(d); if (d > end) setEnd(d); }} />} />
         <Row label="끝" right={<DateField label="끝 날짜" value={end} min={start} onChange={(d) => setEnd(d < start ? start : d)} />} />
@@ -79,17 +85,5 @@ export default function Holidays() {
         ))}
       </Card>
     </Screen>
-  );
-}
-
-/** 달력에서 떼어 낸 듯한 빨간 날짜 */
-function RedDay({ date }: { date: string }) {
-  const c = useColors();
-  const d = new Date(`${date}T00:00:00Z`);
-  return (
-    <View accessible accessibilityLabel={dateText(date)} style={{ width: 56, paddingVertical: 10 }}>
-      <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 26, lineHeight: 30, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1, color: c.red }}>{d.getUTCDate()}</Text>
-      <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 12, color: c.sub }}>{d.getUTCMonth() + 1}월 {DAYS[d.getUTCDay()]}</Text>
-    </View>
   );
 }

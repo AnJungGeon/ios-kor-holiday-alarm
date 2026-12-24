@@ -1,4 +1,3 @@
-// 앱에 넣어 둘 기본 공휴일 데이터를 새로 받는다: node scripts/update-seed.mjs
 import { writeFileSync } from 'node:fs';
 import { fetchHolidays } from '../src/core/holidays.ts';
 const year = new Date().getFullYear();
