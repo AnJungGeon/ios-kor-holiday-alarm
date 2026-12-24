@@ -47,8 +47,8 @@ export default function Edit() {
       <Card title="반복" note={a.weekdays.length === 0 ? '요일을 하나 이상 골라 주세요.' : undefined}>
         <WeekdayPicker days={a.weekdays} onChange={(weekdays) => set({ weekdays })} />
       </Card>
-      <Card note="대체공휴일과 임시공휴일에도 쉽니다. 내 휴일에는 이 설정과 상관없이 항상 쉽니다.">
-        <Row first label="공휴일에 쉬기" right={<Toggle label="공휴일에 쉬기" value={a.skipHolidays} onChange={(skipHolidays) => set({ skipHolidays })} />} />
+      <Card note="대체공휴일과 임시공휴일에도 울리지 않습니다. 내 휴일에는 이 설정과 상관없이 울리지 않습니다.">
+        <Row first label="공휴일에는 끄기" right={<Toggle label="공휴일에는 끄기" value={a.skipHolidays} onChange={(skipHolidays) => set({ skipHolidays })} />} />
         <Row label="이름" right={
           <TextInput accessibilityLabel="알람 이름" value={a.label} onChangeText={(label) => set({ label })} placeholder="알람" placeholderTextColor={c.sub} maxLength={30}
             style={{ flex: 2, minWidth: 0, fontSize: 17, color: c.text, textAlign: 'right', minHeight: 44 }} />

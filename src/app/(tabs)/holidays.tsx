@@ -60,7 +60,7 @@ export default function Holidays() {
         )}
       </View>
 
-      <Card title="내 휴일" note="휴가나 갑자기 생긴 임시공휴일을 넣으면 그날은 모든 알람이 쉽니다.">
+      <Card title="내 휴일" note="휴가나 갑자기 생긴 임시공휴일을 넣으면 그날은 모든 알람이 울리지 않습니다.">
         {mine.map((g, i) => (
           <Row key={g.start} first={i === 0} left={<RedDay date={g.start} />}
             label={g.name} sub={g.start === g.end ? dateText(g.start) : `${dateText(g.start)} ~ ${dateText(g.end)}, ${gap(g.start, g.end) + 1}일`}
